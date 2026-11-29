@@ -1,10 +1,9 @@
 import importlib.util
 import json
-from pathlib import Path
 import tempfile
 import tomllib
 import unittest
-
+from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "dot_local/libexec/register-dotagents.py"
 
@@ -17,7 +16,9 @@ class ClientTests(unittest.TestCase):
             (home / ".claude").mkdir()
             state = {"claude": {"example": {"legacy": "example@old", "enabled": True}}}
             (home / ".agents/client-state.json").write_text(json.dumps(state))
-            (home / ".claude/settings.json").write_text(json.dumps({"enabledPlugins": {"example@dotagents": False}}))
+            (home / ".claude/settings.json").write_text(
+                json.dumps({"enabledPlugins": {"example@dotagents": False}})
+            )
             spec = importlib.util.spec_from_file_location("clients", SCRIPT)
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
@@ -26,25 +27,39 @@ class ClientTests(unittest.TestCase):
             settings = json.loads((home / ".claude/settings.json").read_text())
             self.assertFalse(settings["enabledPlugins"]["example@dotagents"])
 
-    def test_preserves_native_settings_and_moves_plugin_options_and_disabled_skills(self):
+    def test_preserves_native_settings_and_moves_plugin_options_and_disabled_skills(
+        self,
+    ):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             (home / ".agents").mkdir()
             (home / ".claude").mkdir()
             (home / ".codex").mkdir()
-            state = {"claude": {"example": {"legacy": "example@old", "enabled": True},
-                                   "disabled": {"legacy": "disabled@old", "enabled": False}},
-                     "codex": {"example": {"legacy": "example@old", "enabled": True}}}
+            state = {
+                "claude": {
+                    "example": {"legacy": "example@old", "enabled": True},
+                    "disabled": {"legacy": "disabled@old", "enabled": False},
+                },
+                "codex": {"example": {"legacy": "example@old", "enabled": True}},
+            }
             (home / ".agents/client-state.json").write_text(json.dumps(state))
-            settings = {"model": "my-model", "hooks": {"Notification": []},
-                        "enabledPlugins": {"example@old": True, "unrelated@host": True},
-                        "pluginConfigs": {"example@old": {"options": {"SECRET": "local-only"}}}}
+            settings = {
+                "model": "my-model",
+                "hooks": {"Notification": []},
+                "enabledPlugins": {"example@old": True, "unrelated@host": True},
+                "pluginConfigs": {"example@old": {"options": {"SECRET": "local-only"}}},
+            }
             (home / ".claude/settings.json").write_text(json.dumps(settings))
             (home / ".codex/config.toml").write_text(
                 'model = "my-model"\n[mcp_servers.native]\ncommand = "native"\n'
                 'cwd = "/native/path"\n[plugins."example@old"]\nenabled = true\n'
-                '[[skills.config]]\npath = "' + str(home / '.codex/skills/example/SKILL.md') + '"\nenabled = false\n')
-            self.assertTrue(SCRIPT.exists(), "client migration has not been implemented")
+                '[[skills.config]]\npath = "'
+                + str(home / ".codex/skills/example/SKILL.md")
+                + '"\nenabled = false\n'
+            )
+            self.assertTrue(
+                SCRIPT.exists(), "client migration has not been implemented"
+            )
             spec = importlib.util.spec_from_file_location("clients", SCRIPT)
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
@@ -56,12 +71,18 @@ class ClientTests(unittest.TestCase):
             self.assertFalse(actual["enabledPlugins"]["example@old"])
             self.assertTrue(actual["enabledPlugins"]["example@dotagents"])
             self.assertFalse(actual["enabledPlugins"]["disabled@dotagents"])
-            self.assertEqual(actual["pluginConfigs"]["example@dotagents"]["options"]["SECRET"], "local-only")
+            self.assertEqual(
+                actual["pluginConfigs"]["example@dotagents"]["options"]["SECRET"],
+                "local-only",
+            )
             codex = tomllib.loads((home / ".codex/config.toml").read_text())
             self.assertEqual(codex["mcp_servers"]["native"]["cwd"], "/native/path")
             self.assertFalse(codex["plugins"]["example@old"]["enabled"])
             self.assertTrue(codex["plugins"]["example@dotagents-local"]["enabled"])
-            self.assertEqual(codex["skills"]["config"][0]["path"], str(home / ".agents/skills/example/SKILL.md"))
+            self.assertEqual(
+                codex["skills"]["config"][0]["path"],
+                str(home / ".agents/skills/example/SKILL.md"),
+            )
             first = (home / ".codex/config.toml").read_text()
             module.register(home)
             self.assertEqual((home / ".codex/config.toml").read_text(), first)
@@ -73,7 +94,9 @@ class ClientTests(unittest.TestCase):
             (home / ".claude").mkdir()
             state = {"claude": {"native": {"enabled": True}}}
             (home / ".agents/client-state.json").write_text(json.dumps(state))
-            (home / ".claude/settings.json").write_text(json.dumps({"enabledPlugins": {}}))
+            (home / ".claude/settings.json").write_text(
+                json.dumps({"enabledPlugins": {}})
+            )
             spec = importlib.util.spec_from_file_location("clients", SCRIPT)
             assert spec is not None and spec.loader is not None
             module = importlib.util.module_from_spec(spec)
