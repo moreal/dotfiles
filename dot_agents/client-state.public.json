@@ -16,6 +16,9 @@
     "superpowers": {
       "legacy": "superpowers@openai-curated",
       "enabled": true
+    },
+    "pstack": {
+      "enabled": true
     }
   }
 }

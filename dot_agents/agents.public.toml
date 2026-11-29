@@ -29,4 +29,4 @@ name = "pstack"
 source = "cursor/plugins"
 path = "harness/pstack/claude-code"
 ref = "7a583913eb1b8d1a0ee76753d1a2cf072e7b54f9"
-targets = ["claude"]
+targets = ["claude", "codex", "pi"]
