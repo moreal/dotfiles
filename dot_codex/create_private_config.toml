@@ -19,6 +19,12 @@ approvals_reviewer = "auto_review"
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
 
+[otel]
+log_user_prompt = false
+exporter = { otlp-http = { endpoint = "https://otlp.home.moreal.dev/v1/logs", protocol = "binary" } }
+metrics_exporter = { otlp-http = { endpoint = "https://otlp.home.moreal.dev/v1/metrics", protocol = "binary" } }
+trace_exporter = { otlp-http = { endpoint = "https://otlp.home.moreal.dev/v1/traces", protocol = "binary" } }
+
 [features]
 multi_agent = true
 fast_mode = true
